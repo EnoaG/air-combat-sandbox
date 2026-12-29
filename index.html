@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MISSION RESULTS // AIR COMBAT SANDBOX</title>
-    <script type="module" crossorigin src="./assets/index-B-tuaeuK.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CPdq1z9q.css">
+    <script type="module" crossorigin src="./assets/index-DAB_xmtu.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BfU6PsLW.css">
   </head>
   <body>
     <div id="app" data-workspace="manager">
@@ -49,7 +49,7 @@
       </section>
       <section id="manager-panel" class="manager-panel" aria-label="工程管理器">
         <header><div><strong>工程管理器</strong></div><button id="manager-close">进入当前地图工作区 →</button></header>
-        <nav class="manager-tabs"><button data-manager-tab="home">首页／最近项目</button><button data-manager-tab="players">玩家资料库</button><button data-manager-tab="aircraft">机体库</button><button data-manager-tab="sp">武器／SP库</button><button data-manager-tab="rules">规则与自定义</button><button data-manager-tab="maps">地图库</button><button data-manager-tab="prefabs">预制件库</button><button data-manager-tab="tasks">任务库</button><button data-manager-tab="sessions">推演管理</button><button data-manager-tab="snapshots">快照仓库</button></nav>
+        <nav class="manager-tabs"><button data-manager-tab="home">首页／最近项目</button><button data-manager-tab="players">玩家资料库</button><button data-manager-tab="aircraft">机体库</button><button data-manager-tab="sp">武器／SP库</button><button data-manager-tab="rules">规则与自定义</button><button data-manager-tab="maps">地图库</button><button data-manager-tab="prefabs">预制件库</button><button data-manager-tab="assemblies">装配体</button><button data-manager-tab="tasks">任务库</button><button data-manager-tab="sessions">推演管理</button><button data-manager-tab="snapshots">快照仓库</button></nav>
         <div id="manager-content"></div><div id="manager-status" role="status"></div>
       </section>
       <details class="archive-panel" id="archive-panel">
@@ -89,6 +89,7 @@
         <div class="edit-row"><span>单位标签</span><span class="label-toggles" title="两个都勾选时呼号在上、机型在下；都不勾选则只留图标">
           <label><input id="label-show-callsign" type="checkbox" checked /> 呼号</label>
           <label><input id="label-show-kind" type="checkbox" /> 机型</label>
+          <label><input id="label-show-subparts" type="checkbox" /> 子部位名</label>
         </span></div>
       </section>
       <section class="edit-panel" id="edit-panel" hidden>
@@ -153,6 +154,26 @@
         <label class="edit-row"><span>追加到当前选择</span><input id="select-additive" type="checkbox" /></label>
         <div id="selection-count" class="edit-hint">已选 0</div>
         <div id="unit-picker" class="unit-picker" aria-label="单位选择"></div>
+        <div id="assembly-placer" class="assembly-placer">
+          <div class="eyebrow">投放装配体</div>
+          <label class="edit-row"><span>装配体蓝图</span><select id="place-assembly-select" aria-label="选择装配体蓝图"><option value="">无装配体蓝图</option></select></label>
+          <label class="edit-row"><span>朝向角 °</span><input id="place-assembly-heading" type="number" step="1" value="0" aria-label="投放朝向角度" /></label>
+          <label class="edit-row"><span>阵营覆盖</span>
+            <select id="place-assembly-faction" aria-label="投放阵营覆盖">
+              <option value="">保持蓝图阵营</option>
+              <option value="squadron">中队</option>
+              <option value="friendly">友军</option>
+              <option value="neutral">中立</option>
+              <option value="enemy">敌军</option>
+            </select>
+          </label>
+          <label class="check-row"><input id="place-assembly-auto-group" type="checkbox" checked /> 自动编组</label>
+          <label class="check-row"><input id="place-assembly-continuous" type="checkbox" /> 连续投放</label>
+          <div class="edit-actions">
+            <button type="button" id="place-assembly-arm">投放装配体</button>
+            <button type="button" id="place-assembly-cancel" hidden>取消投放</button>
+          </div>
+        </div>
         <div class="rule"></div>
         <details id="route-section" open>
           <summary class="eyebrow">航路点／航迹</summary>
@@ -163,7 +184,7 @@
           <label class="edit-row"><span>航路点高度</span><input id="route-height" type="number" min="0" max="1000" value="80" /></label>
           <div id="route-list" class="unit-picker"></div>
           <div class="edit-actions"><button id="route-up">航路点上移</button><button id="route-down">航路点下移</button><button id="path-delete">删除点</button></div>
-          <div class="edit-actions"><button id="track-edit" aria-pressed="false">编辑航迹</button><button id="track-add">＋ 航迹点</button><button id="track-midpoint">＋ 中间点</button></div>
+          <div class="edit-actions"><button id="track-edit" aria-pressed="false">编辑航迹</button><button id="track-add">＋ 航迹点</button><button id="track-midpoint">＋ 中间点</button><button id="track-entry-add" type="button">＋ 入场航迹</button></div>
           <label class="edit-row"><span>该航段起始回合</span><input id="track-segment" type="number" min="1" value="1" /></label>
           <div id="track-list" class="unit-picker"></div>
           <div class="transform-grid">
@@ -199,6 +220,7 @@
             <option value="air-outline">空中空心</option>
             <option value="ground">地面</option>
             <option value="ship">舰船</option>
+            <option value="subsystem">子部件</option>
           </select>
         </label>
         <label class="edit-row"><span>目标标记</span><input id="edit-tgt" type="checkbox" /></label>
@@ -206,6 +228,69 @@
         <label class="edit-row"><span>隐藏</span><input id="edit-hidden" type="checkbox" /></label>
         <label class="edit-row"><span>无实体</span><input id="edit-intangible" type="checkbox" /></label>
         <label class="edit-row"><span>战损回合</span><input id="edit-lost" type="number" min="1" max="99" /></label>
+        <div id="attachment-section" class="attachment-section">
+          <div class="eyebrow">刚体附着</div>
+          <label class="edit-row"><span>附着父单位</span>
+            <select id="edit-parent" aria-label="附着父单位">
+              <option value="">无（独立单位）</option>
+            </select>
+          </label>
+          <div class="edit-actions">
+            <button type="button" id="edit-detach">解除附着 (Detach)</button>
+          </div>
+          <div id="attachment-fields" hidden>
+            <label class="edit-row"><span>附着模式</span>
+              <select id="edit-attach-mode" aria-label="附着模式">
+                <option value="rigid">刚性附着</option>
+                <option value="rail-follow">沿路线铰接</option>
+              </select>
+            </label>
+            <div id="attachment-rigid-fields">
+              <div class="transform-grid">
+                <label class="axis-x">右舷 X m<input id="edit-attach-x" type="number" step="1" aria-label="局部右舷偏移（米）" /></label>
+                <label class="axis-z">舰首尾 Z m<input id="edit-attach-z" type="number" step="1" aria-label="局部舰首尾偏移（米）" /></label>
+                <label class="axis-y">高度 Y m<input id="edit-attach-y" type="number" step="1" aria-label="局部高度偏移（米）" /></label>
+              </div>
+            </div>
+            <div id="attachment-rail-fields" hidden>
+              <label class="edit-row"><span>跟随车距 m</span><input id="edit-attach-follow-dist" type="number" step="1" aria-label="跟随车距（米）" /></label>
+              <label class="edit-row"><span>横向偏移 m</span><input id="edit-attach-lateral" type="number" step="1" aria-label="横向偏移（米）" /></label>
+              <label class="edit-row"><span>高度偏移 m</span><input id="edit-attach-rail-y" type="number" step="1" aria-label="高度偏移（米）" /></label>
+              <label class="edit-row"><span>覆盖路线</span>
+                <select id="edit-attach-route" aria-label="覆盖路线">
+                  <option value="">自动继承母体路线</option>
+                </select>
+              </label>
+            </div>
+            <label class="edit-row"><span>局部偏航角 °</span><input id="edit-attach-yaw" type="number" step="0.5" aria-label="局部偏航角（度）" /></label>
+            <label class="check-row"><input id="edit-destroy-with-parent" type="checkbox" checked /> 随父摧毁</label>
+            <label class="check-row"><input id="edit-hide-with-parent" type="checkbox" checked /> 随父隐藏</label>
+            <label class="check-row"><input id="edit-suppress-trail" type="checkbox" checked /> 隐藏航迹</label>
+          </div>
+        </div>
+        <div id="unit-prefab-section" class="unit-prefab-section">
+          <div class="eyebrow">3D 模型绑定</div>
+          <label class="edit-row"><span>预制件模型</span>
+            <select id="edit-prefab" aria-label="绑定 3D 预制件模型">
+              <option value="">无 3D 模型</option>
+            </select>
+          </label>
+          <div id="unit-prefab-fields" hidden>
+            <label class="edit-row"><span>缩放倍率</span><input id="edit-prefab-scale" type="number" min="0.01" max="1000" step="0.1" value="1" aria-label="模型缩放倍率" /></label>
+            <label class="edit-row"><span>偏航修正 °</span><input id="edit-prefab-yaw" type="number" step="0.5" value="0" aria-label="模型偏航修正（度）" /></label>
+            <div class="transform-grid">
+              <label class="axis-x">偏移 X m<input id="edit-prefab-ox" type="number" step="1" value="0" aria-label="模型局部偏移 X（米）" /></label>
+              <label class="axis-z">偏移 Z m<input id="edit-prefab-oz" type="number" step="1" value="0" aria-label="模型局部偏移 Z（米）" /></label>
+              <label class="axis-y">偏移 Y m<input id="edit-prefab-oy" type="number" step="1" value="0" aria-label="模型局部偏移 Y（米）" /></label>
+            </div>
+            <label class="check-row"><input id="edit-prefab-hide-icon" type="checkbox" /> 隐藏 2D 图标</label>
+          </div>
+        </div>
+        <div id="save-assembly-section" class="save-assembly-section">
+          <div class="eyebrow">装配体蓝图</div>
+          <label class="edit-row"><span>蓝图名称</span><input id="edit-assembly-name" type="text" maxlength="128" placeholder="留空则使用单位呼号" /></label>
+          <div class="edit-actions"><button type="button" id="edit-save-assembly">存为装配体蓝图</button></div>
+        </div>
         <div class="edit-actions" id="placement-actions" hidden>
           <button id="edit-place">在地图上点选</button><button id="edit-cancel">取消</button>
         </div>
